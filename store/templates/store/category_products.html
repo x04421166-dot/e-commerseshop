@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="category-page" style="max-width: 1400px; margin: 2rem auto; padding: 1rem;">
+    <!-- Хлебные крошки -->
+    <div class="breadcrumbs" style="margin-bottom: 1rem; color: var(--text-muted);">
+        <a href="{% url 'home' %}" style="color: var(--primary-light);">Главная</a> / 
+        <a href="{% url 'category_list' %}" style="color: var(--primary-light);">Категории</a> / 
+        <span>{{ category.name }}</span>
+    </div>
+
+    <!-- Заголовок категории с иконкой -->
+    <div class="category-header fade-in" style="text-align: center; margin-bottom: 2rem;">
+        <div style="font-size: 3rem;">📁</div>
+        <h1 style="font-size: 2.5rem; margin-top: 0.5rem;">{{ category.name }}</h1>
+        <p style="color: var(--text-muted);">{{ products.count }} товаров</p>
+    </div>
+
+    <!-- Сетка товаров -->
+    <div class="card-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+        {% for product in products %}
+            {% include 'store/includes/product_card.html' with product=product user_favorites=user_favorites %}
+        {% empty %}
+            <div class="empty-state" style="text-align: center; padding: 3rem; background: var(--bg-card); border-radius: 2rem; grid-column: 1/-1;">
+                <p>😕 В этой категории пока нет товаров</p>
+                <a href="{% url 'category_list' %}" class="btn">Выбрать другую категорию</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div style="max-width: 1000px; margin: 2rem auto; padding: 1rem;">
+    <h1>🛒 Корзина</h1>
+    {% if cart.items.all %}
+        <div style="background: var(--bg-card); border-radius: 1.5rem; overflow: hidden;">
+            <table style="width: 100%;">
+                <thead>
+                    <tr><tr>📦 Товар</th><th>📏 Размер</th><th>💰 Цена</th><th>🔢 Кол-во</th><th>💵 Итого</th><th></th></tr>
+                </thead>
+                <tbody>
+                    {% for item in cart.items.all %}
+                    <tr>
+                        <td>{{ item.product.name }}{% if item.product.discount %} <span style="color:#f97316;">⚡</span>{% endif %}</td>
+                        <td>{{ item.size|default:"—" }}</td>
+                        <td>
+                            {% if item.product.discount %}
+                                <del>{{ item.product.price }} ₽</del> <span style="color:#10b981;">{{ item.product.final_price }} ₽</span>
+                            {% else %}
+                                <span style="color:#10b981;">{{ item.product.price }} ₽</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'update_cart' item.id %}" style="display: flex; gap: 0.3rem;">
+                                {% csrf_token %}
+                                <input type="number" name="quantity" value="{{ item.quantity }}" min="1" style="width: 60px;">
+                                <button type="submit" style="background: none; padding: 0.3rem 0.6rem;">🔄</button>
+                            </form>
+                        </td>
+                        <td style="color:#f97316; font-weight:700;">{{ item.total_price }} ₽</td>
+                        <td><a href="{% url 'remove_from_cart' item.id %}" style="color:#ef4444;">🗑️</a></td>
+                    </tr>
+                    {% endfor %}
+                    <tr style="border-top:2px solid var(--glass-border);">
+                        <td colspan="4" style="text-align:right;">💰 Итого:</td>
+                        <td colspan="2" style="font-size:1.3rem; color:#f97316;">{{ cart.total_price }} ₽</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="text-align:right; margin-top:1.5rem;">
+            <a href="{% url 'checkout' %}" class="btn" style="background: linear-gradient(135deg, #f97316, #ea580c);">✅ Оформить</a>
+        </div>
+    {% else %}
+        <div style="text-align:center; padding:2rem;">🛒 Корзина пуста. <a href="{% url 'product_list' %}">📦 Перейти в каталог</a></div>
+    {% endif %}
+</div>
+{% endblock %}

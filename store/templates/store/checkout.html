@@ -1,0 +1,27 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="checkout-container" style="max-width: 1000px; margin: 2rem auto; padding: 2rem;">
+    <h1>📦 Оформление</h1>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <div>
+            <h3>Ваш заказ</h3>
+            <table>
+                {% for item in cart.items.all %}
+                <tr><td>{{ item.product.name }}</td><td>{{ item.quantity }} шт</td><td>{{ item.total_price }} ₽</td></tr>
+                {% endfor %}
+                <tr><td><strong>Итого</strong></td><td></td><td><strong>{{ cart.total_price }} ₽</strong></td></tr>
+            </table>
+        </div>
+        <div>
+            <h3>Данные доставки</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group"><label>Телефон</label><input type="tel" name="phone" required></div>
+                <div class="form-group"><label>Адрес</label><textarea name="address" required rows="3"></textarea></div>
+                <div class="form-group"><label>Оплата</label><select name="payment_method"><option value="full">Сразу</option><option value="installment">Срочный платёж</option></select></div>
+                <button type="submit" class="btn">Подтвердить</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

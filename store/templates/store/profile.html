@@ -1,0 +1,21 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="profile-container">
+    <div class="profile-header">
+        {% if user.profile.avatar %}<img src="{{ user.profile.avatar.url }}" class="avatar">{% else %}<div class="avatar" style="background: #333; display: flex; align-items: center; justify-content: center; font-size: 3rem;">👤</div>{% endif %}
+        <h2>{{ user.username }}</h2>
+        <p>{{ user.email }}</p>
+    </div>
+    <div class="profile-info" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px,1fr)); gap: 1rem; padding: 2rem;">
+        <div><strong>Имя:</strong> {{ user.first_name|default:"—" }}</div>
+        <div><strong>Фамилия:</strong> {{ user.last_name|default:"—" }}</div>
+        <div><strong>Телефон:</strong> {{ user.profile.phone|default:"—" }}</div>
+        <div><strong>Адрес:</strong> {{ user.profile.address|default:"—" }}</div>
+        <div><strong>Продавец:</strong> {% if user.profile.is_seller %}✅{% else %}❌{% endif %}</div>
+    </div>
+    <div class="profile-actions" style="padding: 2rem; display: flex; gap: 1rem;">
+        <a href="{% url 'edit_profile' %}" class="btn">Редактировать</a>
+        {% if not user.profile.is_seller %}<a href="{% url 'become_seller' %}" class="btn btn-secondary">Стать продавцом</a>{% else %}<a href="{% url 'seller_dashboard' %}" class="btn btn-secondary">Панель продавца</a>{% endif %}
+    </div>
+</div>
+{% endblock %}

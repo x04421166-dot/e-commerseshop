@@ -1,0 +1,11 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="product-form">
+    <h1>{% if form.instance.pk %}Редактирование{% else %}Добавление{% endif %} товара</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Сохранить</button>
+    </form>
+</div>
+{% endblock %}

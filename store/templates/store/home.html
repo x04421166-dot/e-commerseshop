@@ -1,0 +1,102 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="hero">
+    <h1>🔥 Грандиозное обновление</h1>
+    <p>⚡ Скидки до 70% + 🎁 подарок при первом заказе</p>
+    <a href="{% url 'product_list' %}" class="btn" style="margin-top: 1.5rem;">✨ Исследовать</a>
+</div>
+
+<div class="big-card" style="margin: 2rem auto; max-width: 1400px;">
+    <h2>⭐ Персональные рекомендации</h2>
+    <div class="card-grid">
+        {% for product in recommended %}
+            <div class="product-card fade-in">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <img src="/media/products/placeholder.png">
+                {% endif %}
+                <div class="info">
+                    <h3>{{ product.name|truncatechars:35 }}</h3>
+                    {% if product.seller %}
+                        <div style="font-size: 0.75rem; margin-top: 0.2rem;">
+                            Продавец: 
+                            <a href="{% url 'seller_profile' product.seller.id %}" style="color: var(--primary-light); text-decoration: none;">
+                                {{ product.seller.username }}
+                            </a>
+                        </div>
+                    {% endif %}
+                    <div class="product-rating" style="display: flex; align-items: center; gap: 0.3rem; margin: 0.3rem 0;">
+                        <div class="stars" style="color: #fbbf24; font-size: 0.8rem;">
+                            {% with full_stars=product.avg_rating|floatformat:"0"|default:0 %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= full_stars %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">
+                            {{ product.avg_rating|default:"0"|floatformat:1 }}
+                        </span>
+                    </div>
+                    <div class="price">
+                        {% if product.discount %}
+                            <del style="color: #9ca3af; font-size: 0.85rem;">{{ product.price }} ₽</del>
+                            <span style="color: #f97316; font-weight: 800; font-size: 1.2rem;">{{ product.final_price }} ₽</span>
+                            <span class="badge" style="position: static; display: inline-block; margin-left: 0.5rem; background: #f97316;">⚡ -{{ product.discount }}%</span>
+                        {% else %}
+                            <span style="color: #f97316; font-weight: 800;">{{ product.price }} ₽</span>
+                        {% endif %}
+                    </div>
+                    <a href="{% url 'product_detail' product.id %}" class="btn-small">🔍 Детали</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="big-card" style="background: linear-gradient(145deg, rgba(139,92,246,0.2), rgba(0,0,0,0.4));">
+    <h2>⚡ Молниеносные скидки</h2>
+    <div class="card-grid">
+        {% for product in discounted_products %}
+            <div class="product-card">
+                <button class="favorite-btn" data-product-id="{{ product.id }}" data-is-favorite="{% if product.id in favorites_ids %}true{% else %}false{% endif %}" style="position: absolute; top: 10px; right: 10px; background: none; border: none; font-size: 1.5rem; cursor: pointer; z-index: 10;">
+                    {% if product.id in favorites_ids %}❤️{% else %}☆{% endif %}
+                </button>
+                {% if product.image %}
+                    <img src="{{ product.image.url }}">
+                {% else %}
+                    <img src="/media/products/placeholder.png">
+                {% endif %}
+                <div class="info">
+                    <h3>{{ product.name }}</h3>
+                    {% if product.seller %}
+                        <div style="font-size: 0.75rem; margin-top: 0.2rem;">
+                            Продавец: 
+                            <a href="{% url 'seller_profile' product.seller.id %}" style="color: var(--primary-light); text-decoration: none;">
+                                {{ product.seller.username }}
+                            </a>
+                        </div>
+                    {% endif %}
+                    <div class="product-rating" style="display: flex; align-items: center; gap: 0.3rem; margin: 0.3rem 0;">
+                        <div class="stars" style="color: #fbbf24; font-size: 0.8rem;">
+                            {% with full_stars=product.avg_rating|floatformat:"0"|default:0 %}
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= full_stars %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            {% endwith %}
+                        </div>
+                        <span style="font-size: 0.7rem; color: var(--text-muted);">
+                            {{ product.avg_rating|default:"0"|floatformat:1 }}
+                        </span>
+                    </div>
+                    <div class="price">
+                        <del style="color: #9ca3af;">{{ product.price }} ₽</del>
+                        <span style="color: #f97316; font-weight: 800; font-size: 1.2rem;">{{ product.final_price }} ₽</span>
+                    </div>
+                    <a href="{% url 'product_detail' product.id %}" class="btn-small">🛒 Забрать</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

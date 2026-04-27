@@ -1,0 +1,46 @@
+{% extends 'store/base.html' %}
+{% load static %}
+{% block content %}
+<div class="catalog-page" style="max-width: 1400px; margin: 2rem auto; padding: 1rem;">
+    <!-- Заголовок с анимацией -->
+    <div class="catalog-header fade-in" style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="font-size: 2.5rem; background: linear-gradient(135deg, #fff, var(--primary-light)); -webkit-background-clip: text; background-clip: text; color: transparent;">📦 Каталог товаров</h1>
+        <p style="color: var(--text-muted);">Откройте для себя лучшие предложения</p>
+    </div>
+
+    <!-- Поиск и фильтр -->
+    <div class="catalog-toolbar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem; background: var(--bg-card); padding: 1rem; border-radius: 2rem; backdrop-filter: blur(8px);">
+        <form method="get" style="display: flex; gap: 0.5rem; flex: 1;">
+            <input type="text" name="q" placeholder="🔍 Поиск по названию..." value="{{ request.GET.q }}" style="flex: 1; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 2rem; padding: 0.6rem 1rem;">
+            <button type="submit" class="btn-small">🔎 Найти</button>
+        </form>
+        <div class="filter-sort" style="display: flex; gap: 0.5rem;">
+            <select name="sort" id="sort" style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 2rem; padding: 0.5rem 1rem;" onchange="location.href=this.value">
+                <option value="?sort=default">По умолчанию</option>
+                <option value="?sort=price_asc">Цена ↑</option>
+                <option value="?sort=price_desc">Цена ↓</option>
+                <option value="?sort=rating">По рейтингу</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Сетка товаров с анимацией -->
+    <div class="card-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 2rem;">
+        {% for product in products %}
+            {% include 'store/includes/product_card.html' with product=product user_favorites=user_favorites %}
+        {% empty %}
+            <div class="empty-state" style="text-align: center; padding: 3rem; background: var(--bg-card); border-radius: 2rem;">
+                <p style="font-size: 1.2rem;">😕 Товары не найдены</p>
+                <a href="{% url 'product_list' %}" class="btn" style="margin-top: 1rem;">Сбросить фильтр</a>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+<script>
+    // Сортировка через параметры URL
+    const urlParams = new URLSearchParams(window.location.search);
+    const sortValue = urlParams.get('sort');
+    if(sortValue) document.getElementById('sort').value = '?sort=' + sortValue;
+</script>
+{% endblock %}

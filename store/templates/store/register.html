@@ -1,0 +1,18 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="auth-form">
+    <h1>{% if 'login' in request.path %}Вход{% else %}Регистрация{% endif %}</h1>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn">{% if 'login' in request.path %}Войти{% else %}Зарегистрироваться{% endif %}</button>
+    </form>
+    <p style="margin-top: 1rem;">
+        {% if 'login' in request.path %}
+            Нет аккаунта? <a href="{% url 'register' %}">Регистрация</a>
+        {% else %}
+            Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a>
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

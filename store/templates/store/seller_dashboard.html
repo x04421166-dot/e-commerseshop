@@ -1,0 +1,25 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="dashboard">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h1>📊 Панель продавца</h1>
+        <a href="{% url 'add_product' %}" class="btn">➕ Добавить товар</a>
+    </div>
+    <div class="card-grid">
+        {% for product in products %}
+        <div class="product-card">
+            {% if product.image %}<img src="{{ product.image.url }}">{% else %}<img src="/media/products/placeholder.png">{% endif %}
+            <div class="info">
+                <h3>{{ product.name }}</h3>
+                <p>💰 {{ product.price }} ₽ | 📦 В наличии: {{ product.stock }}</p>
+                <div class="admin-actions">
+                    <a href="{% url 'edit_product' product.id %}" class="btn-small">✏️ Редактировать</a>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+            <p>📭 У вас пока нет товаров. Добавьте первый!</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

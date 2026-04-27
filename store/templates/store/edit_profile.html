@@ -1,0 +1,79 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="edit-profile glass-card" style="max-width: 700px; margin: 3rem auto; background: var(--bg-card); backdrop-filter: blur(12px); border-radius: 2rem; padding: 2rem; border: 1px solid var(--glass-border);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <div style="width: 100px; height: 100px; margin: 0 auto; border-radius: 50%; overflow: hidden; border: 3px solid var(--primary-light);">
+            {% if user.profile.avatar %}
+                <img src="{{ user.profile.avatar.url }}" style="width: 100%; height: 100%; object-fit: cover;">
+            {% else %}
+                <div style="width: 100%; height: 100%; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; font-size: 3rem;">👤</div>
+            {% endif %}
+        </div>
+        <h2 style="margin-top: 1rem;">Редактирование профиля</h2>
+        <p style="color: var(--text-muted);">{{ user.username }}</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div style="display: grid; gap: 1.5rem;">
+            <div class="form-group">
+                <label>📸 Аватар</label>
+                {{ profile_form.avatar }}
+                <small style="color: var(--text-muted);">Рекомендуемый размер: 500x500px</small>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label>👤 Имя</label>
+                    {{ user_form.first_name }}
+                </div>
+                <div class="form-group">
+                    <label>📛 Фамилия</label>
+                    {{ user_form.last_name }}
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>📧 Email</label>
+                {{ user_form.email }}
+            </div>
+            
+            <div class="form-group">
+                <label>📞 Телефон</label>
+                {{ profile_form.phone }}
+            </div>
+            
+            <div class="form-group">
+                <label>📍 Адрес</label>
+                {{ profile_form.address }}
+            </div>
+            
+            <div class="form-group">
+                <label>📝 О себе</label>
+                {{ profile_form.bio }}
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn">💾 Сохранить изменения</button>
+            <a href="{% url 'profile' %}" class="btn btn-secondary">↩️ Отмена</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    .edit-profile input, .edit-profile textarea, .edit-profile select {
+        width: 100%;
+        background: rgba(0,0,0,0.3);
+        border: 1px solid var(--glass-border);
+        border-radius: 1rem;
+        padding: 0.75rem;
+        color: white;
+    }
+    .edit-profile input:focus, .edit-profile textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+    }
+</style>
+{% endblock %}

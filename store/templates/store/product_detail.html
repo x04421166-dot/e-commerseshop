@@ -1,0 +1,194 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="product-detail" style="max-width: 1200px; margin: 3rem auto; background: var(--bg-card); backdrop-filter: blur(12px); border-radius: 2rem; padding: 2rem;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        <!-- Левая колонка: изображение -->
+        <div>
+            {% if product.image %}
+                <img src="{{ product.image.url }}" style="width: 100%; border-radius: 1.5rem;">
+            {% else %}
+                <img src="/media/products/placeholder.png" style="width: 100%; border-radius: 1.5rem;">
+            {% endif %}
+        </div>
+
+        <!-- Правая колонка: информация -->
+        <div>
+            <!-- Название + круглая кнопка избранного -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; flex-wrap: wrap;">
+                <h1 style="font-size: 2rem; margin: 0; flex: 1;">{{ product.name }}</h1>
+                <button class="fav-toggle-single" data-product-id="{{ product.id }}">
+                    {% if user.is_authenticated and product.id in user_favorites %}❤️{% else %}❤{% endif %}
+                </button>
+            </div>
+
+            <!-- Рейтинг (звёзды + количество отзывов) -->
+            <div style="display: flex; align-items: center; gap: 0.5rem; margin: 0.8rem 0 0.5rem 0;">
+                <div class="stars" style="color: #fbbf24; font-size: 1rem;">
+                    {% with full_stars=avg_rating|floatformat:"0"|default:0 %}
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= full_stars %}★{% else %}☆{% endif %}
+                        {% endfor %}
+                    {% endwith %}
+                </div>
+                <span style="color: var(--text-muted); font-size: 0.85rem;">
+                    {{ avg_rating }} / 5 ({{ reviews|length }} отзывов)
+                </span>
+            </div>
+
+            <!-- Продавец (ссылка) -->
+            {% if product.seller %}
+                <div style="margin: 0.2rem 0 0.5rem 0;">
+                    Продавец: 
+                    <a href="{% url 'seller_profile' product.seller.id %}" style="color: var(--primary-light); text-decoration: none;">
+                        {{ product.seller.username }}
+                    </a>
+                </div>
+            {% endif %}
+
+            <!-- Цена (оригинал + скидочная) -->
+            <div class="price" style="margin: 0.5rem 0 1rem 0;">
+                {% if product.discount %}
+                    <del style="color: #9ca3af; font-size: 1.2rem;">{{ product.price }} ₽</del>
+                    <span style="color: #10b981; font-size: 1.8rem; font-weight: 800; margin-left: 0.5rem;">{{ product.final_price }} ₽</span>
+                    <span class="badge" style="background: #f97316; margin-left: 1rem;">⚡ -{{ product.discount }}%</span>
+                {% else %}
+                    <span style="color: #10b981; font-size: 1.8rem; font-weight: 800;">{{ product.price }} ₽</span>
+                {% endif %}
+            </div>
+
+            <!-- Выбор размера (кнопками) -->
+            {% if product.has_sizes %}
+                <div style="margin: 1rem 0 1rem 0;">
+                    <label style="display: block; margin-bottom: 0.5rem;">📏 Размер:</label>
+                    <div class="size-buttons" style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+                        {% for size in size_list %}
+                            <button type="button" class="size-btn" data-size="{{ size }}" 
+                                    style="padding: 0.4rem 1rem; background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 2rem; cursor: pointer; transition: all 0.2s;">
+                                {{ size }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="selected_size" id="selected_size" value="">
+                </div>
+            {% endif %}
+
+            <!-- Кнопка "В корзину" -->
+            <form method="post" action="{% url 'add_to_cart' product.id %}" id="add-to-cart-form">
+                {% csrf_token %}
+                <input type="hidden" name="size" id="size-input" value="">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn" style="margin: 0.5rem 0;">🛒 В корзину</button>
+            </form>
+
+            <!-- Кнопка "Оставить отзыв" -->
+            <button class="btn btn-secondary" onclick="openReviewModal()" style="margin-top: 0.5rem; background: rgba(255,255,255,0.1);">✍️ Оставить отзыв</button>
+        </div>
+    </div>
+
+    <!-- Описание товара (внизу) -->
+    <div style="margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--glass-border);">
+        <h3>📖 Описание товара</h3>
+        <p style="color: var(--text-muted); line-height: 1.6;">{{ product.description }}</p>
+    </div>
+
+    <!-- Блок отзывов -->
+    <div style="margin-top: 2rem;">
+        <h3>💬 Отзывы ({{ reviews|length }})</h3>
+        <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+            {% for review in reviews %}
+                <div style="background: rgba(255,255,255,0.05); border-radius: 1rem; padding: 1rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <div>
+                            <strong>{{ review.user.username }}</strong>
+                            <div class="stars" style="color: #fbbf24; display: inline-block; margin-left: 1rem;">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}★{% else %}☆{% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <small>{{ review.created_at|date:"d.m.Y H:i" }}</small>
+                    </div>
+                    <p style="margin-top: 0.5rem;">{{ review.comment }}</p>
+                    {% if review.image %}
+                        <img src="{{ review.image.url }}" style="max-width: 120px; border-radius: 0.5rem; margin-top: 0.5rem;">
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p>Пока нет отзывов. Будьте первым!</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отзыва (как было ранее) -->
+<div id="reviewModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); justify-content: center; align-items: center; z-index: 1000;">
+    <div style="background: var(--bg-card); border-radius: 2rem; padding: 2rem; max-width: 500px; width: 90%; border: 1px solid var(--glass-border);">
+        <h2>Оставить отзыв</h2>
+        <form method="post" action="{% url 'add_review' product.id %}" enctype="multipart/form-data" id="reviewForm">
+            {% csrf_token %}
+            <div class="form-group">
+                <label>Оценка:</label>
+                <div class="star-rating" style="display: flex; gap: 0.5rem; font-size: 1.8rem; cursor: pointer;">
+                    {% for i in "12345" %}
+                        <span data-value="{{ forloop.counter }}" class="star">☆</span>
+                    {% endfor %}
+                </div>
+                <input type="hidden" name="rating" id="ratingValue" required>
+            </div>
+            <div class="form-group">
+                <label>Комментарий:</label>
+                <textarea name="comment" rows="4" required></textarea>
+            </div>
+            <div class="form-group">
+                <label>Фото (необязательно):</label>
+                <input type="file" name="image" accept="image/*">
+            </div>
+            <div style="display: flex; gap: 1rem; justify-content: flex-end;">
+                <button type="button" class="btn-secondary" onclick="closeReviewModal()">Отмена</button>
+                <button type="submit" class="btn">Отправить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Размеры (выделение выбранного)
+    const sizeBtns = document.querySelectorAll('.size-btn');
+    const sizeInput = document.getElementById('size-input');
+    sizeBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+            sizeBtns.forEach(b => b.style.background = 'rgba(255,255,255,0.1)');
+            this.style.background = '#f97316';
+            sizeInput.value = this.getAttribute('data-size');
+        });
+    });
+    document.getElementById('add-to-cart-form').addEventListener('submit', function(e) {
+        {% if product.has_sizes %}if (!sizeInput.value) { e.preventDefault(); alert('⚠️ Выберите размер'); }{% endif %}
+    });
+
+    // Модальное окно отзыва
+    function openReviewModal() {
+        document.getElementById('reviewModal').style.display = 'flex';
+    }
+    function closeReviewModal() {
+        document.getElementById('reviewModal').style.display = 'none';
+    }
+    // Звёзды в модалке
+    const stars = document.querySelectorAll('.star-rating .star');
+    const ratingInput = document.getElementById('ratingValue');
+    stars.forEach(star => {
+        star.addEventListener('click', function() {
+            const val = this.getAttribute('data-value');
+            ratingInput.value = val;
+            stars.forEach((s, idx) => {
+                if (idx < val) s.innerHTML = '★';
+                else s.innerHTML = '☆';
+            });
+        });
+    });
+    window.onclick = function(e) {
+        const modal = document.getElementById('reviewModal');
+        if (e.target === modal) closeReviewModal();
+};
+</script>
+{% endblock %}

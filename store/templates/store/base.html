@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcomStore</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}">
+</head>
+<body>
+    <header>
+        <div class="logo"><a href="{% url 'home' %}">🛍️ EcomStore</a></div>
+        <div class="nav-links">
+            <a href="{% url 'favorites_list' %}">❤️ Избранное</a>
+            <a href="{% url 'product_list' %}">📦 Каталог</a>
+            <a href="{% url 'category_list' %}">📂 Категории</a>
+            <form method="get" action="{% url 'product_list' %}" class="search-form-header" style="display: inline-flex; margin-left: auto; align-items: center;">
+                <input type="text" name="q" placeholder="🔍 Поиск..." value="{{ request.GET.q|default:'' }}" 
+                       style="background: rgba(255,255,255,0.1); border: 1px solid var(--glass-border); border-radius: 2rem; padding: 0.4rem 1rem; color: white; width: 180px; transition: width 0.3s;">
+                <button type="submit" style="background: none; border: none; padding: 0.4rem; margin-left: -2rem; cursor: pointer;">🔍</button>
+            </form>
+            <a href="{% url 'cart' %}" class="cart-icon">🛒 <span class="cart-count">{{ cart_count }}</span></a>
+            {% if user.is_authenticated %}
+                <div class="user-menu">
+                    <a href="{% url 'profile' %}" class="profile-link">
+                        {% if user.profile.avatar %}
+                            <img src="{{ user.profile.avatar.url }}" class="nav-avatar" alt="avatar">
+                        {% else %}
+                            <div class="nav-avatar-placeholder">👤</div>
+                        {% endif %}
+                        <span class="username">{{ user.username }}</span>
+                    </a>
+                    <a href="{% url 'logout' %}" class="logout-link">🚪</a>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}">🔑 Вход</a>
+                <a href="{% url 'register' %}">📝 Регистрация</a>
+            {% endif %}
+        </div>
+    </header>
+    <main>
+        {% if messages %}
+            <div class="messages" style="max-width: 600px; margin: 1rem auto;">
+                {% for message in messages %}
+                    <div class="alert">💬 {{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+    <footer>
+        <p>© 2025 EcomStore — 🛍️ Лучшие покупки</p>
+        <p style="margin-top: 0.5rem;">✨ Доставка | 🔒 Безопасная оплата | 💬 Поддержка 24/7</p>
+    </footer>
+    <script src="{% static 'store/js/main.js' %}"></script>
+
+    <!-- Плавающие частицы -->
+<canvas id="particlesCanvas"></canvas>
+<script>
+    const canvas = document.getElementById('particlesCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let particleCount = 40; // уменьшили с 80 до 40
+    let mouseX = 0, mouseY = 0;
+
+    function resizeCanvas() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class Particle {
+        constructor() {
+            this.x = Math.random() * canvas.width;
+            this.y = Math.random() * canvas.height;
+            this.size = Math.random() * 2 + 0.5; // мельче
+            this.speedX = (Math.random() - 0.5) * 0.15; // медленнее
+            this.speedY = (Math.random() - 0.5) * 0.1;
+            this.opacity = Math.random() * 0.3 + 0.1; // прозрачнее
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            if (this.x < 0) this.x = canvas.width;
+            if (this.x > canvas.width) this.x = 0;
+            if (this.y < 0) this.y = canvas.height;
+            if (this.y > canvas.height) this.y = 0;
+            // слабое притяжение к курсору (можно убрать или оставить)
+            const dx = mouseX - this.x;
+            const dy = mouseY - this.y;
+            const dist = Math.sqrt(dx*dx + dy*dy);
+            if (dist < 100) {
+                const angle = Math.atan2(dy, dx);
+                const force = (100 - dist) / 2000; // уменьшили силу
+                this.x -= Math.cos(angle) * force;
+                this.y -= Math.sin(angle) * force;
+            }
+        }
+        draw() {
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+            ctx.fill();
+        }
+    }
+
+    function initParticles() {
+        particles = [];
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+    }
+    initParticles();
+
+    function animateParticles() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+            p.update();
+            p.draw();
+        });
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    document.addEventListener('mousemove', (e) => {
+        mouseX = e.clientX;
+        mouseY = e.clientY;
+    });
+</script>
+</body>
+</html>

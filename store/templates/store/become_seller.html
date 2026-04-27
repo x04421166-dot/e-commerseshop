@@ -1,0 +1,15 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div class="seller-request">
+    <h1>Стать продавцом</h1>
+    <p>Отправьте заявку администратору. После одобрения вы сможете добавлять товары.</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label>Сообщение (опционально)</label>
+            <textarea name="message" rows="4" placeholder="Расскажите о себе..."></textarea>
+        </div>
+        <button type="submit" class="btn">Отправить заявку</button>
+    </form>
+</div>
+{% endblock %}

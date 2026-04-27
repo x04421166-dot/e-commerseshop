@@ -1,0 +1,76 @@
+{% extends 'store/base.html' %}
+{% block content %}
+<div style="max-width: 1200px; margin: 2rem auto; padding: 1rem;">
+    <!-- Карточка продавца -->
+    <div style="background: var(--bg-card); backdrop-filter: blur(12px); border-radius: 2rem; padding: 2rem; margin-bottom: 2rem; border: 1px solid var(--glass-border);">
+        <div style="display: flex; align-items: center; gap: 2rem; flex-wrap: wrap;">
+            {% if seller.profile.avatar %}
+                <img src="{{ seller.profile.avatar.url }}" style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--primary-light);">
+            {% else %}
+                <div style="width: 100px; height: 100px; background: rgba(255,255,255,0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem;">👤</div>
+            {% endif %}
+            <div>
+                <h1 style="font-size: 2rem;">{{ seller.username }}</h1>
+                <p style="color: var(--text-muted); margin-top: 0.5rem;">{{ seller.profile.bio|default:"Продавец на EcomStore" }}</p>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap;">
+                    <span>📅 На сайте: {{ experience }}</span>
+                    <span>⭐ Средний рейтинг товаров: {{ avg_rating }} / 5</span>
+                    <span>📦 Товаров: {{ products.count }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Товары со скидкой (если есть) -->
+    {% if discounted_products %}
+    <div style="margin-bottom: 2rem;">
+        <h2>⚡ Скидки продавца</h2>
+        <div class="card-grid">
+            {% for product in discounted_products %}
+                <div class="product-card">
+                    <div class="badge" style="background: #f97316;">-{{ product.discount }}%</div>
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}">
+                    {% else %}
+                        <img src="/media/products/placeholder.png">
+                    {% endif %}
+                    <div class="info">
+                        <h3>{{ product.name }}</h3>
+                        <div class="price"><del>{{ product.price }} ₽</del> <strong>{{ product.final_price }} ₽</strong></div>
+                        <a href="{% url 'product_detail' product.id %}" class="btn-small">Подробнее</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Все товары продавца -->
+    <h2>Все товары продавца</h2>
+    <div class="card-grid">
+        {% for product in products %}
+            <div class="product-card">
+                {% if product.discount %}<div class="badge">-{{ product.discount }}%</div>{% endif %}
+                {% if product.image %}
+                    <img src="{{ product.image.url }}">
+                {% else %}
+                    <img src="/media/products/placeholder.png">
+                {% endif %}
+                <div class="info">
+                    <h3>{{ product.name }}</h3>
+                    <div class="price">{{ product.final_price }} ₽</div>
+                    <a href="{% url 'product_detail' product.id %}" class="btn-small">Подробнее</a>
+                </div>
+            </div>
+        {% empty %}
+            <p>У продавца пока нет товаров.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="card-grid">
+    {% for product in products %}
+        {% include 'store/includes/product_card.html' with product=product %}
+    {% endfor %}
+</div>
+{% endblock %}
